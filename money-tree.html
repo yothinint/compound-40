@@ -1,0 +1,511 @@
+<title>ทบต้น 40 ปี</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+<style>
+/* เกมดอกเบี้ยทบต้น: เลือกลงทุนจากเงินเดือน (≤ 50%) → กด Run ดูกราฟ 10 วิ = 1 ปี · 5 รอบ (ปีที่ 1, 5, 10, 20, 40) · จบด้วยกราฟเทียบ "ทบต้นทั้งหมด" vs "ถอนกำไรไปใช้" · โทนกระจกฝ้าเดียวกับ Payday Quest */
+:root {
+  color-scheme: light;
+  --ink: #13233f; --ink-2: #4a5a78; --line: rgba(19,35,63,.1);
+  --glass: rgba(255,255,255,.78); --glass-line: rgba(255,255,255,.95); --shadow: 0 10px 30px rgba(20,40,100,.18);
+  --blue: #2f7dff; --green: #12a150; --gold: #f0a500; --red: #e23b4e; --grape: #8a5cff; --good: #0f8f47; --bad: #d4243a;
+  --font-head: "Prompt", "Leelawadee UI", "Tahoma", sans-serif;
+  --font-body: "IBM Plex Sans Thai", "Leelawadee UI", "Tahoma", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body { margin: 0; color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.5;
+  background: radial-gradient(circle at 10% 10%, rgba(120,200,255,.55), transparent 40%), radial-gradient(circle at 90% 25%, rgba(255,190,120,.5), transparent 40%),
+              radial-gradient(circle at 50% 100%, rgba(140,230,170,.55), transparent 50%), #eef5ff; }
+h1, h2, h3 { font-family: var(--font-head); margin: 0; line-height: 1.25; text-wrap: balance; }
+h1 { font-size: 30px; } h2 { font-size: 21px; } h3 { font-size: 16px; }
+p { margin: 0; }
+.wrap { max-width: 540px; margin: 0 auto; padding-block: 14px 28px; padding-left: max(14px, env(safe-area-inset-left, 0px)); padding-right: max(14px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 12px; }
+.glass { background: var(--glass); border: 1px solid var(--glass-line); border-radius: 20px; box-shadow: var(--shadow); -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); padding: 14px; }
+.muted { color: var(--ink-2); font-size: 14.5px; }
+.foot { color: var(--ink-2); font-size: 13px; text-align: center; }
+.num { font-family: var(--font-head); font-variant-numeric: tabular-nums; font-weight: 600; }
+.big { font-family: var(--font-head); font-weight: 700; font-size: 32px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.up { color: var(--good); } .down { color: var(--bad); }
+.btn { font-family: var(--font-head); font-weight: 600; font-size: 16px; color: var(--ink); min-height: 48px; padding: 10px 14px; border-radius: 14px; cursor: pointer;
+  border: 1px solid rgba(255,255,255,.95); background: linear-gradient(180deg, #fff, #e6f0ff); box-shadow: 0 3px 10px rgba(20,40,100,.14); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn.primary { color: #fff; background: linear-gradient(180deg, #6fb3ff, #2f7dff 55%, #1d62d8); text-shadow: 0 1px 2px rgba(0,0,0,.25); }
+.btn.green { color: #fff; background: linear-gradient(180deg, #7fe0a0, #19a957 55%, #0f8a44); text-shadow: 0 1px 2px rgba(0,0,0,.25); }
+.btn.sm { min-height: 36px; padding: 5px 10px; font-size: 14px; border-radius: 11px; }
+.btn:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; } .row > .btn { flex: 1 1 0; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; } .chips .btn { flex: 1 1 auto; min-height: 38px; font-size: 14px; padding: 4px 8px; }
+.chips .btn[aria-pressed="true"] { box-shadow: 0 0 0 3px rgba(47,125,255,.35); background: linear-gradient(180deg, #e8f2ff, #cfe3ff); }
+label.check { display: flex; gap: 10px; align-items: flex-start; font-weight: 600; cursor: pointer; }
+label.check input { width: 24px; height: 24px; flex: 0 0 24px; margin-top: 2px; accent-color: var(--blue); }
+.field { display: flex; flex-direction: column; gap: 6px; font-family: var(--font-head); font-weight: 600; }
+input[type=number] { font: inherit; font-family: var(--font-head); font-size: 20px; padding: 9px 12px; border-radius: 12px; border: 1px solid rgba(47,125,255,.35); background: #fff; color: var(--ink); width: 100%; }
+ol.rules { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
+.tag { display: inline-block; font-size: 13px; font-weight: 600; padding: 2px 10px; border-radius: 99px; background: #fff; color: var(--grape); }
+/* asset rows */
+.asset { display: grid; grid-template-columns: 34px 1fr auto; column-gap: 8px; row-gap: 0; align-items: center; padding: 8px 10px 4px; border-radius: 14px; background: rgba(255,255,255,.85); border-left: 5px solid var(--c); }
+.asset.on { background: #fff; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--c) 40%, transparent); }
+.asset input[type=range] { grid-column: 1 / -1; accent-color: var(--c); height: 26px; margin: 2px 0 0; touch-action: pan-y; }
+.asset .ic { font-size: 24px; text-align: center; }
+.asset b { font-family: var(--font-head); font-size: 15px; display: block; line-height: 1.25; }
+.asset small { display: block; font-size: 12.5px; color: var(--ink-2); line-height: 1.3; }
+.risk { letter-spacing: 1px; font-size: 11px; color: var(--red); }
+.step { display: flex; align-items: center; gap: 4px; }
+.step .btn { min-height: 36px; width: 36px; padding: 0; font-size: 18px; border-radius: 10px; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.step .v { min-width: 44px; text-align: center; font-family: var(--font-head); font-weight: 700; font-variant-numeric: tabular-nums; }
+.total { position: sticky; bottom: calc(var(--dh) + 8px); z-index: 3; }
+/* คำเตือนติดขอบล่างตลอดทุกหน้า (อยู่เหนือหน้าต่างป๊อปอัปด้วย) */
+:root { --dh: 34px; }
+.disc { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; min-height: var(--dh); display: flex; align-items: center; justify-content: center; text-align: center;
+  padding: 6px max(12px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+  background: rgba(19,35,63,.94); color: #fff; font-size: 12.5px; line-height: 1.35; font-weight: 500; }
+.disc b { color: #ffd166; font-weight: 600; }
+.wrap { padding-bottom: calc(var(--dh) + 24px + env(safe-area-inset-bottom, 0px)); }
+.meter { height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; margin: 6px 0; }
+.meter i { display: block; height: 100%; background: linear-gradient(90deg, #6fb3ff, var(--blue)); border-radius: 99px; transition: width .2s; }
+.meter.full i { background: linear-gradient(90deg, #ffb347, var(--gold)); }
+/* run */
+.top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.pill { font-family: var(--font-head); font-weight: 600; font-size: 14px; padding: 3px 10px; border-radius: 99px; background: #fff; }
+.stats3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.stats3 div { background: rgba(255,255,255,.85); border-radius: 12px; padding: 6px 8px; min-width: 0; }
+.stats3 span { display: block; font-size: 12.5px; color: var(--ink-2); }
+.stats3 b { font-family: var(--font-head); font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+canvas.chart { width: 100%; height: 240px; display: block; }
+.prog { height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; } .prog i { display: block; height: 100%; background: var(--green); }
+.hold { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.hold div { background: rgba(255,255,255,.85); border-radius: 12px; padding: 5px 8px; border-left: 4px solid var(--c); font-size: 13px; min-width: 0; }
+.hold b { font-family: var(--font-head); display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.toast { position: fixed; left: 50%; top: calc(12px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 20; width: max-content; max-width: calc(100% - 28px);
+  padding: 10px 16px; border-radius: 16px; background: rgba(19,35,63,.92); color: #fff; font-family: var(--font-head); font-weight: 600; text-align: center; box-shadow: var(--shadow); animation: tin .3s ease-out; }
+@keyframes tin { from { transform: translate(-50%, -20px); opacity: 0; } }
+/* modal */
+.scrim { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: rgba(15,30,70,.35);
+  padding: calc(10px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) calc(10px + var(--dh) + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
+.panel { width: 100%; max-width: 480px; max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.head { display: flex; gap: 12px; align-items: center; }
+.badge { width: 50px; height: 50px; flex: 0 0 50px; border-radius: 16px; display: grid; place-items: center; font-size: 28px; background: #fff; }
+.lines { display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
+.lines div { display: flex; justify-content: space-between; gap: 10px; }
+.lines b { font-family: var(--font-head); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.card { background: rgba(255,255,255,.88); border-radius: 16px; padding: 10px 12px; }
+.card.crisis { background: #fff0f2; }
+input[type=range] { width: 100%; accent-color: var(--green); height: 28px; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.split div { border-radius: 14px; padding: 8px 10px; background: #e8f9ee; } .split div + div { background: #fff4e0; }
+.split span { display: block; font-size: 13px; color: var(--ink-2); } .split b { font-family: var(--font-head); font-size: 18px; }
+table.t { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.t th, table.t td { padding: 6px 4px; border-bottom: 1px solid var(--line); text-align: left; }
+table.t .r { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tbl { overflow-x: auto; }
+.legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); }
+.legend i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
+.diff { text-align: center; background: linear-gradient(180deg, #fff7e0, #ffe9b8); }
+@media (prefers-reduced-motion: reduce) { .toast { animation: none; } .meter i { transition: none; } }
+</style>
+
+<div class="wrap" id="app"></div>
+<div id="modal"></div>
+<div class="disc" role="note">⚠️&nbsp;<span><b>เกมจำลองเพื่อการเรียนรู้</b> · ไม่ใช่เกมการลงทุน และไม่ใช่คำแนะนำการลงทุน</span></div>
+
+<script>
+(() => {
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const app = $("#app");
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rint = (a, b) => Math.floor(a + Math.random() * (b - a + 1));
+const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+const baht = (n) => (n < -0.5 ? "-" : "") + "฿" + Math.round(Math.abs(n)).toLocaleString("en-US");
+const short = (n) => { const a = Math.abs(n), s = n < 0 ? "-" : ""; return a >= 1e6 ? s + (a / 1e6).toFixed(a >= 1e7 ? 0 : 1) + " ล้าน" : a >= 1e3 ? s + Math.round(a / 1e3) + "K" : s + Math.round(a); };
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+
+/* ================= ข้อมูลจำลอง (ไม่ใช่ข้อมูลจริง ไม่ใช่คำแนะนำการลงทุน) ================= */
+// ret = ราคาโตเฉลี่ย %/ปี · div = ปันผล/ดอกเบี้ย %/ปี · vol = ความผันผวน %/ปี · risk 1–5
+const ASSETS = [
+  { id: "bank", e: "🏦", name: "เงินฝากธนาคาร", ret: 0, div: 1.5, vol: 0.3, risk: 1, c: "#8a9bb0", d: "ดอกเบี้ยน้อย แทบไม่ขึ้นลง" },
+  { id: "gov", e: "📜", name: "พันธบัตรรัฐบาล", ret: 0.5, div: 2.3, vol: 3, risk: 1, c: "#5b8def", d: "ดอกเบี้ยสม่ำเสมอ ราคาขยับนิดหน่อย" },
+  { id: "corp", e: "🧾", name: "หุ้นกู้ / ตราสารหนี้เอกชน", ret: 0.5, div: 3.5, vol: 5, risk: 2, c: "#3cb4c8", d: "ดอกเบี้ยสูงกว่า เสี่ยงผู้ออกผิดนัด" },
+  { id: "gold", e: "🥇", name: "ทองคำ", ret: 5, div: 0, vol: 14, risk: 3, c: "#f0a500", d: "ไม่มีปันผล มักขึ้นตอนวิกฤต" },
+  { id: "index", e: "📊", name: "หุ้นทั้งตลาด (ดัชนี)", ret: 5.5, div: 2.5, vol: 16, risk: 3, c: "#2f7dff", d: "โตตามเศรษฐกิจ กระจายหลายบริษัท" },
+  { id: "tech", e: "💻", name: "หุ้นกลุ่มเทคโนโลยี", ret: 10.5, div: 0.5, vol: 28, risk: 4, c: "#8a5cff", d: "โตแรง ร่วงแรง" },
+  { id: "green", e: "🌱", name: "หุ้นกลุ่มพลังงานสะอาด", ret: 8, div: 1, vol: 30, risk: 4, c: "#12a150", d: "เทรนด์ระยะยาว ผันผวนสูง" },
+  { id: "health", e: "🏥", name: "หุ้นกลุ่มการแพทย์", ret: 7, div: 1.5, vol: 15, risk: 3, c: "#ff5f9e", d: "คนต้องรักษาตัวเสมอ ค่อนข้างทน" },
+  { id: "reit", e: "🏢", name: "กองทุนอสังหาฯ (REIT)", ret: 2, div: 5, vol: 15, risk: 3, c: "#a0643c", d: "ค่าเช่าเป็นปันผล" },
+  { id: "crypto", e: "🪙", name: "คริปโต", ret: 14, div: 0, vol: 70, risk: 5, c: "#ff7a1a", d: "ขึ้นลงรุนแรงมาก" },
+];
+const AMAP = Object.fromEntries(ASSETS.map((a) => [a.id, a]));
+// วิกฤตจำลอง (อ้างอิงเหตุการณ์ในอดีต ตัวเลขสมมติ) · hit = ร่วง/ขึ้นทันที · rec = เดือนที่ค่อยๆ ฟื้น 60% ของที่ร่วง
+const CRISES = [
+  { id: "covid", e: "🦠", name: "โรคระบาดใหญ่ (แบบ COVID-19)", text: "ทั้งโลกล็อกดาวน์ ธุรกิจหยุดชะงัก", rec: 18,
+    hit: { gov: 0.04, corp: -0.06, gold: 0.08, index: -0.28, tech: -0.15, green: -0.2, health: 0.05, reit: -0.3, crypto: -0.4 } },
+  { id: "subprime", e: "🏚️", name: "วิกฤตซับไพรม์ (แบบปี 2008)", text: "สินเชื่อบ้านเสียพันล้าน ระบบการเงินโลกสะเทือน", rec: 36,
+    hit: { gov: 0.06, corp: -0.15, gold: 0.05, index: -0.42, tech: -0.45, green: -0.45, health: -0.25, reit: -0.5, crypto: -0.5 } },
+  { id: "tomyum", e: "🍲", name: "วิกฤตต้มยำกุ้ง (แบบปี 2540)", text: "ค่าเงินบาทลอยตัว บริษัทการเงินปิดหลายแห่ง", rec: 48,
+    hit: { bank: -0.02, gov: -0.05, corp: -0.3, gold: 0.25, index: -0.55, tech: -0.4, green: -0.4, health: -0.3, reit: -0.5, crypto: -0.3 } },
+  { id: "dotcom", e: "🫧", name: "ฟองสบู่ดอทคอมแตก", text: "หุ้นเทคที่ราคาพุ่งเกินจริงร่วงหนัก", rec: 48,
+    hit: { gov: 0.04, corp: -0.03, gold: 0.03, index: -0.25, tech: -0.6, green: -0.3, health: -0.1, reit: -0.05, crypto: -0.5 } },
+  { id: "disaster", e: "🌊", name: "ภัยพิบัติครั้งใหญ่", text: "น้ำท่วมใหญ่ โรงงานและบ้านเรือนเสียหาย", rec: 12,
+    hit: { corp: -0.03, gold: 0.05, index: -0.12, tech: -0.08, green: -0.08, health: -0.03, reit: -0.2, crypto: -0.1 } },
+  { id: "rates", e: "📈", name: "ดอกเบี้ยพุ่งสู้เงินเฟ้อ", text: "ธนาคารกลางขึ้นดอกเบี้ยแรง ของแพงทั้งโลก", rec: 24,
+    hit: { bank: 0.01, gov: -0.12, corp: -0.14, gold: -0.05, index: -0.18, tech: -0.32, green: -0.35, health: -0.1, reit: -0.25, crypto: -0.6 } },
+  { id: "energy", e: "⛽", name: "วิกฤตพลังงานโลก", text: "น้ำมันขาดแคลน ราคาพลังงานพุ่ง", rec: 18,
+    hit: { corp: -0.05, gold: 0.12, index: -0.15, tech: -0.12, green: 0.15, health: -0.05, reit: -0.1, crypto: -0.2 } },
+  { id: "winter", e: "❄️", name: "ฤดูหนาวคริปโต", text: "ตลาดคริปโตเทขายต่อเนื่อง", rec: 30, hit: { tech: -0.05, crypto: -0.7 } },
+];
+const ROUNDS = [1, 5, 10, 20, 40];      // จบรอบที่ปีที่เท่าไร
+const YEAR_SEC = 10;                     // 10 วิ = 1 ปี
+const CRISIS_P = 0.08;                   // โอกาสเจอวิกฤตต่อปี (ไม่เกิน 2 ครั้งต่อรอบ)
+const MILES = [[1e5, "1 แสน"], [5e5, "5 แสน"], [1e6, "1 ล้าน"], [5e6, "5 ล้าน"], [1e7, "10 ล้าน"], [5e7, "50 ล้าน"], [1e8, "100 ล้าน"]];
+const MAX_PCT = 50;
+
+/* ================= state ================= */
+// T = เวลาที่แสดงบนจอ (เดือน แบบทศนิยม) · ระบบจำลองคำนวณล่วงหน้าไป 1 เดือน แล้วจอค่อยๆ ไหลตาม → กราฟ/ตัวเลขลื่น ไม่กระโดดทีละเดือน
+let G = null, speed = 1, raf = 0, paused = true, lastT = 0, T = 0, pending = null, toastQ = [], dispMaxM = 12, dispMaxV = 1, lastHoldM = -1;
+const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
+function newGame(salary, alloc) {
+  T = 0; pending = null; toastQ = []; dispMaxM = 12; dispMaxV = 1; lastHoldM = -1;
+  G = { salary, alloc, m: 0, round: 0, hold: {}, cf: {}, invBy: {}, principal: 0, spend: 0, hist: [{ m: 0, v: 0, cf: 0, p: 0 }], allocLog: [{ year: 0, alloc: { ...alloc } }],
+    crises: [], usedCrisis: new Set(), roundCrises: 0, pendingCrisis: null, rebound: [], miles: new Set(), roundStart: { v: 0, p: 0, div: 0 }, divRound: 0, divTotal: 0, gainBy: {}, divBy: {}, withdrawLog: [] };
+  ASSETS.forEach((a) => { G.hold[a.id] = 0; G.cf[a.id] = 0; G.invBy[a.id] = 0; G.divBy[a.id] = 0; });
+}
+const total = () => sum(G.hold);
+const cfTotal = () => sum(G.cf);
+
+/* ================= simulation (1 เดือนต่อครั้ง) ================= */
+function stepMonth() {
+  const m = G.m;
+  if (m % 12 === 0 && G.roundCrises < 2 && Math.random() < CRISIS_P) G.pendingCrisis = { at: m + rint(1, 11) };
+  // เงินลงทุนรายเดือนจากเงินเดือน
+  for (const a of ASSETS) { const c = G.salary * (G.alloc[a.id] || 0) / 100; if (!c) continue; G.hold[a.id] += c; G.cf[a.id] += c; G.invBy[a.id] += c; G.principal += c; }
+  // ราคาเปลี่ยน + ปันผล (ทบกลับเข้าไปทันที — ตอนจบรอบผู้เล่นเลือกว่าจะถอนกำไรไปใช้เท่าไร)
+  for (const a of ASSETS) {
+    let r = a.ret / 100 / 12 + (a.vol / 100 / Math.sqrt(12)) * gauss() * 0.9;
+    for (const rb of G.rebound) if (rb.id === a.id && rb.left > 0) r += rb.per;
+    r = Math.max(-0.6, r);
+    const dv = (v) => v * a.div / 100 / 12;
+    const d1 = dv(G.hold[a.id]); G.divRound += d1; G.divTotal += d1; G.divBy[a.id] += d1;
+    G.hold[a.id] = Math.max(0, G.hold[a.id] * (1 + r) + d1);
+    G.cf[a.id] = Math.max(0, G.cf[a.id] * (1 + r) + dv(G.cf[a.id]));
+  }
+  G.rebound.forEach((rb) => rb.left--); G.rebound = G.rebound.filter((rb) => rb.left > 0);
+  G.m++;
+  G.hist.push({ m: G.m, v: total(), cf: cfTotal(), p: G.principal });
+  for (const [amt, lb] of MILES) if (!G.miles.has(amt) && total() >= amt) { G.miles.add(amt); const y = Math.floor(G.m / 12), mo = G.m % 12; toastQ.push({ m: G.m, msg: `🎉 ยินดีด้วย! เงินลงทุนครบ ${lb} บาทแรกแล้ว · ใช้เวลา ${y ? y + " ปี" : ""}${mo ? " " + mo + " เดือน" : ""}` }); }
+  if (G.pendingCrisis && G.m >= G.pendingCrisis.at) { G.pendingCrisis = null; const pool = CRISES.filter((c) => !G.usedCrisis.has(c.id)); if (pool.length) return pool[Math.floor(Math.random() * pool.length)]; }
+  return null;
+}
+function applyCrisis(cr) {
+  G.usedCrisis.add(cr.id); G.roundCrises++;
+  const impacts = [];
+  for (const a of ASSETS) {
+    const h = cr.hit[a.id] || 0; if (!h) continue;
+    const before = G.hold[a.id];
+    G.hold[a.id] *= 1 + h; G.cf[a.id] *= 1 + h;
+    if (h < 0) G.rebound.push({ id: a.id, left: cr.rec, per: (-h * 0.6) / cr.rec });
+    impacts.push({ id: a.id, h, loss: G.hold[a.id] - before, held: before > 1 });
+  }
+  G.crises.push({ cr, year: G.m / 12, impacts });
+  G.hist[G.hist.length - 1] = { m: G.m, v: total(), cf: cfTotal(), p: G.principal, crisis: cr.e };
+  return impacts;
+}
+
+/* ================= กราฟ ================= */
+function drawChart(cv, series, opt = {}) {
+  const dpr = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
+  if (!w) return;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  const L = 52, R = 12, T = 12, B = 24, pw = w - L - R, ph = h - T - B;
+  const maxM = opt.maxM || Math.max(12, ...series.map((s) => s.pts.length ? s.pts[s.pts.length - 1][0] : 0));
+  const maxV = opt.maxV || Math.max(1, ...series.flatMap((s) => s.pts.map((p) => p[1]))) * 1.08;
+  const X = (m) => L + (m / maxM) * pw, Y = (v) => T + ph - (v / maxV) * ph;
+  g.font = "12px 'IBM Plex Sans Thai', sans-serif"; g.fillStyle = "#4a5a78"; g.strokeStyle = "rgba(19,35,63,.1)"; g.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) { const v = maxV * i / 4, y = Y(v); g.beginPath(); g.moveTo(L, y); g.lineTo(L + pw, y); g.stroke(); g.textAlign = "right"; g.textBaseline = "middle"; g.fillText(short(v), L - 6, y); }
+  const yrs = maxM / 12, stepY = yrs <= 1.2 ? 0.25 : yrs <= 6 ? 1 : yrs <= 12 ? 2 : yrs <= 24 ? 5 : 10;
+  g.textAlign = "center"; g.textBaseline = "top";
+  for (let y = 0; y <= yrs + 1e-9; y += stepY) { const x = X(y * 12); if (x > L + pw - 14 && y > 0 && Math.abs(y - yrs) > 1e-6) continue; g.fillText(stepY < 1 ? `${Math.round(y * 12)} ด.` : `ปี ${Math.round(y)}`, x, T + ph + 6); }
+  (opt.marks || []).forEach((mk) => { const x = X(mk.m); g.strokeStyle = "rgba(226,59,78,.5)"; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(x, T); g.lineTo(x, T + ph); g.stroke(); g.setLineDash([]); g.font = "15px sans-serif"; g.fillText(mk.e, x, T); g.font = "12px 'IBM Plex Sans Thai', sans-serif"; });
+  for (const s of series) {
+    if (s.pts.length < 2) continue;
+    g.strokeStyle = s.c; g.lineWidth = s.w || 2.5; g.setLineDash(s.dash || []); g.beginPath();
+    s.pts.forEach(([m, v], i) => (i ? g.lineTo(X(m), Y(v)) : g.moveTo(X(m), Y(v)))); g.stroke(); g.setLineDash([]);
+    if (s.fill) { g.lineTo(X(s.pts[s.pts.length - 1][0]), T + ph); g.lineTo(X(s.pts[0][0]), T + ph); g.closePath(); g.fillStyle = s.fill; g.fill(); }
+    if (s.dot) { const [m, v] = s.pts[s.pts.length - 1]; g.fillStyle = "#fff"; g.beginPath(); g.arc(X(m), Y(v), 6, 0, 7); g.fill(); g.fillStyle = s.c; g.beginPath(); g.arc(X(m), Y(v), 4, 0, 7); g.fill(); }
+  }
+}
+
+/* ================= UI ================= */
+let toastT = 0;
+function toast(msg) { let t = $("#toast"); if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); } t.textContent = msg; t.hidden = false; t.style.animation = "none"; void t.offsetWidth; t.style.animation = ""; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 3200); }
+function modal(html) { $("#modal").innerHTML = `<div class="scrim"><div class="panel glass" role="dialog" aria-modal="true">${html}</div></div>`; const p = $("#modal .panel"); p.scrollTop = 0; return p; }
+const closeModal = () => ($("#modal").innerHTML = "");
+
+function intro() {
+  stop(); closeModal();
+  app.innerHTML = `<div class="glass" style="text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center">
+      <span class="tag">เกมจำลอง · ไม่ใช่เกมการลงทุน</span><h1>📈 ทบต้น 40 ปี</h1>
+      <p class="muted">แบ่งเงินเดือนไปลงทุนทุกเดือน แล้วดูว่าดอกเบี้ยทบต้นพาเงินโตไปได้แค่ไหน</p></div>
+    <div class="glass"><h3>⚠️ อ่านก่อนเล่น</h3><ol class="rules muted" style="margin-top:6px">
+      <li><b>นี่ไม่ใช่เกมการลงทุน</b> และไม่ใช่คำแนะนำการลงทุน เป็นเกมช่วยอธิบายให้เห็นภาพเท่านั้น</li>
+      <li>ผลตอบแทน วิกฤต และตัวเลขทั้งหมดเป็น<b>การจำลอง</b> ไม่ได้บอกอนาคต</li>
+      <li>ไม่มีชื่อบริษัทจริง ลงทุนจริงมีความเสี่ยง ควรศึกษาข้อมูลและปรึกษาผู้แนะนำที่ได้รับอนุญาต</li></ol>
+      <label class="check" for="ack" style="margin-top:10px"><input type="checkbox" id="ack"> เข้าใจแล้ว นี่คือเกมจำลองเพื่อการเรียนรู้</label></div>
+    <button class="btn primary" id="go" disabled>เริ่มเลย</button>`;
+  $("#ack").onchange = () => ($("#go").disabled = !$("#ack").checked);
+  $("#go").onclick = setup;
+}
+/* ---------- ตัวเลือกสัดส่วน (ทีละ 1% · กดค้างเพื่อเลื่อนเร็ว · หรือลากแถบ) ---------- */
+let repT1 = 0, repT2 = 0;
+const endRepeat = () => { clearTimeout(repT1); clearInterval(repT2); };
+addEventListener("pointerup", endRepeat); addEventListener("pointercancel", endRepeat); addEventListener("blur", endRepeat);
+function holdRepeat(btn, fn) {
+  btn.addEventListener("pointerdown", (e) => { if (e.button) return; e.preventDefault(); endRepeat(); fn(); repT1 = setTimeout(() => (repT2 = setInterval(fn, 70)), 380); });
+  btn.addEventListener("pointerleave", endRepeat);
+  btn.addEventListener("click", (e) => { if (e.detail === 0) fn(); }); // กดด้วยคีย์บอร์ด
+}
+function allocEditor(root, alloc, salaryFn, onChange) {
+  root.innerHTML = ASSETS.map((a) => `<div class="asset" style="--c:${a.c}" data-id="${a.id}"><div class="ic" aria-hidden="true">${a.e}</div>
+      <div style="min-width:0"><b>${a.name}</b><small>${a.d} · <span class="risk" aria-label="ความเสี่ยง ${a.risk} จาก 5">${"●".repeat(a.risk)}${"○".repeat(5 - a.risk)}</span></small><small class="mo">&nbsp;</small></div>
+      <div class="step"><button class="btn" data-d="-1" aria-label="ลด ${a.name} 1%">−</button><span class="v" aria-live="polite"></span><button class="btn" data-d="1" aria-label="เพิ่ม ${a.name} 1%">+</button></div>
+      <input type="range" min="0" max="${MAX_PCT}" step="1" value="${alloc[a.id] || 0}" aria-label="% ของเงินเดือนที่ลงใน ${a.name}"></div>`).join("");
+  const set = (id, v) => { const cap = MAX_PCT - (sum(alloc) - alloc[id]); const nv = clamp(Math.round(v), 0, cap); if (nv !== alloc[id]) { alloc[id] = nv; update(); onChange(); } else update(); };
+  root.querySelectorAll(".asset").forEach((row) => {
+    const id = row.dataset.id;
+    row.querySelectorAll("[data-d]").forEach((b) => holdRepeat(b, () => set(id, alloc[id] + +b.dataset.d)));
+    $("input", row).addEventListener("input", (e) => set(id, +e.target.value));
+  });
+  function update() {
+    const tot = sum(alloc), s = salaryFn();
+    root.querySelectorAll(".asset").forEach((row) => {
+      const id = row.dataset.id, v = alloc[id] || 0, rg = $("input", row);
+      $(".v", row).textContent = v + "%";
+      if (+rg.value !== v) rg.value = v;
+      $(".mo", row).innerHTML = v ? `เดือนละ ${baht(s * v / 100)}` : "&nbsp;";
+      row.classList.toggle("on", v > 0);
+      row.querySelector('[data-d="-1"]').disabled = v <= 0;
+      row.querySelector('[data-d="1"]').disabled = tot >= MAX_PCT;
+    });
+  }
+  update();
+  return update;
+}
+const totalBox = (id) => `<div class="row" style="justify-content:space-between;align-items:baseline"><b class="num" id="${id}p"></b><span class="num" id="${id}b"></span></div><div class="meter" id="${id}m"><i></i></div>`;
+function drawTotal(r, id, alloc, s) {
+  const tot = sum(alloc);
+  $(`#${id}p`, r).textContent = `ลงทุนรวม ${tot}% / ${MAX_PCT}%`; $(`#${id}b`, r).textContent = `เดือนละ ${baht(s * tot / 100)}`;
+  $(`#${id}m i`, r).style.width = (tot / MAX_PCT * 100) + "%"; $(`#${id}m`, r).classList.toggle("full", tot >= MAX_PCT);
+}
+
+function setup() {
+  stop(); closeModal();
+  const alloc = store.get("cq_alloc", { index: 10, gov: 5, bank: 5 });
+  ASSETS.forEach((a) => { alloc[a.id] = clamp(Math.round(+alloc[a.id] || 0), 0, MAX_PCT); });
+  while (sum(alloc) > MAX_PCT) { const k = ASSETS.map((a) => a.id).find((id) => alloc[id] > 0); alloc[k]--; }
+  app.innerHTML = `<div class="glass"><h2>ตั้งค่า</h2>
+      <label class="field" for="sal" style="margin-top:8px">เงินเดือน (บาท)<input type="number" id="sal" inputmode="numeric" min="5000" max="500000" step="1000" value="${store.get("cq_salary", 25000)}"></label>
+      <div class="chips" style="margin-top:6px">${[15000, 25000, 40000, 60000].map((v) => `<button class="btn" data-s="${v}">${v.toLocaleString("en-US")}</button>`).join("")}</div></div>
+    <div class="glass"><h3>ลงทุนในอะไร กี่ % ของเงินเดือน</h3><p class="muted">เลือกได้ทีละ 1% (กด − / + ค้างไว้ หรือลากแถบ) · รวมได้สูงสุด ${MAX_PCT}% · ลงทุกเดือนอัตโนมัติ</p></div>
+    <div id="alist" style="display:flex;flex-direction:column;gap:6px"></div>
+    <div class="glass total">${totalBox("t")}<button class="btn green" id="run" style="width:100%">▶ Run ปีที่ 1</button></div>`;
+  const sal = () => clamp(Math.round(+$("#sal").value || 0), 0, 500000);
+  const refresh = () => { drawTotal(app, "t", alloc, sal()); $("#run").disabled = !sum(alloc) || sal() < 5000; };
+  const upd = allocEditor($("#alist"), alloc, sal, refresh);
+  document.querySelectorAll("[data-s]").forEach((b) => (b.onclick = () => { $("#sal").value = b.dataset.s; upd(); refresh(); }));
+  $("#sal").oninput = () => { upd(); refresh(); };
+  refresh();
+  $("#run").onclick = () => { store.set("cq_salary", sal()); store.set("cq_alloc", alloc); newGame(sal(), { ...alloc }); runScreen(); go(); };
+}
+function runScreen() {
+  app.innerHTML = `<div class="glass" style="display:flex;flex-direction:column;gap:8px">
+      <div class="top"><span class="pill" id="rd"></span><span class="pill" id="yr"></span></div>
+      <div><span class="muted">💰 เงินลงทุนตอนนี้</span><div class="big" id="val"></div></div>
+      <div class="stats3"><div><span>เงินต้นที่ใส่</span><b id="pr"></b></div><div><span>กำไร</span><b id="gn"></b></div><div><span>🧺 กองใช้จ่าย</span><b id="sp"></b></div></div>
+      <div class="prog"><i id="pg"></i></div>
+      <canvas class="chart" id="cv" aria-label="กราฟมูลค่าเงินลงทุนตามเวลา"></canvas>
+      <div class="legend"><span><i style="background:#2f7dff"></i>เงินลงทุน</span><span><i style="background:#9aa8c0"></i>เงินต้นที่ใส่</span><span>🔴 วิกฤต</span></div>
+      <div class="row"><div class="chips" id="spd" style="flex:1">${[1, 2, 4].map((v) => `<button class="btn" data-v="${v}" aria-pressed="${v === speed}">x${v}</button>`).join("")}</div>
+        <button class="btn sm" id="pz">⏸ หยุด</button></div></div>
+    <div class="hold" id="hold"></div>
+    <p class="foot">10 วินาที = 1 ปี · ลงทุนเดือนละ <span id="mo"></span></p>`;
+  $("#spd").querySelectorAll("[data-v]").forEach((b) => (b.onclick = () => { speed = +b.dataset.v; $("#spd").querySelectorAll("[data-v]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); }));
+  $("#pz").onclick = () => { if (paused && !$("#modal").innerHTML) { paused = false; lastT = performance.now(); } else if (!paused) paused = true; $("#pz").textContent = paused ? "▶ เล่นต่อ" : "⏸ หยุด"; };
+  lastHoldM = -1; render(0);
+}
+const lerp = (a, b, f) => a + (b - a) * f;
+// วาดตามเวลาบนจอ T (ทศนิยม) · ค่าระหว่างเดือนใช้การเกลี่ยเส้นตรง
+function render(dt) {
+  if (!G || !$("#val")) return;
+  const i0 = clamp(Math.floor(T), 0, G.hist.length - 1), f = T - i0, h0 = G.hist[i0], h1 = G.hist[Math.min(i0 + 1, G.hist.length - 1)];
+  const v = lerp(h0.v, h1.v, f), p = lerp(h0.p, h1.p, f), gain = v + G.spend - p, endY = ROUNDS[G.round];
+  $("#rd").textContent = `รอบ ${G.round + 1}/5`; $("#yr").textContent = `ปีที่ ${(T / 12).toFixed(1)} / ${endY}`;
+  $("#val").textContent = baht(v); $("#pr").textContent = short(p); $("#sp").textContent = short(G.spend);
+  const gn = $("#gn"); gn.textContent = (gain >= 0 ? "+" : "") + short(gain); gn.className = gain >= 0 ? "up" : "down";
+  $("#mo").textContent = `${baht(G.salary * sum(G.alloc) / 100)} (${sum(G.alloc)}%)`;
+  const start = G.round ? ROUNDS[G.round - 1] * 12 : 0; $("#pg").style.width = clamp((T - start) / (endY * 12 - start) * 100, 0, 100) + "%";
+  // แกนเวลา/แกนเงินขยายแบบค่อยๆ ไหล ไม่กระตุก
+  const k = dt > 0 ? 1 - Math.exp(-dt * 3.5) : 0;
+  dispMaxM = lerp(dispMaxM, endY * 12, k);
+  const pv = G.hist.slice(0, i0 + 1).map((h) => [h.m, h.v]), pp = G.hist.slice(0, i0 + 1).map((h) => [h.m, h.p]);
+  if (f > 0) { pv.push([T, v]); pp.push([T, p]); }
+  let mx = 1; for (const q of pv) mx = Math.max(mx, q[1]); for (const q of pp) mx = Math.max(mx, q[1]);
+  dispMaxV = Math.max(mx * 1.04, lerp(dispMaxV, mx * 1.15, k));
+  drawChart($("#cv"), [{ pts: pp, c: "#9aa8c0", w: 2, dash: [5, 4] }, { pts: pv, c: "#2f7dff", fill: "rgba(47,125,255,.12)", dot: true }],
+    { maxM: Math.max(dispMaxM, T), maxV: dispMaxV, marks: G.hist.filter((h) => h.crisis && h.m <= T + 1e-6).map((h) => ({ m: h.m, e: h.crisis })) });
+  if (i0 !== lastHoldM) {
+    lastHoldM = i0;
+    $("#hold").innerHTML = ASSETS.filter((a) => G.invBy[a.id] > 0).map((a) => { const g = G.hold[a.id] - G.invBy[a.id]; return `<div style="--c:${a.c}"><b>${a.e} ${a.name}</b><span class="num">${short(G.hold[a.id])}</span> <span class="${g >= 0 ? "up" : "down"}">${g >= 0 ? "+" : ""}${short(g)}</span></div>`; }).join("");
+  }
+}
+/* ---------- loop: 10 วิ = 1 ปี · วาดทุกเฟรม ---------- */
+function go() { paused = false; lastT = performance.now(); const pz = $("#pz"); if (pz) pz.textContent = "⏸ หยุด"; if (!raf) raf = requestAnimationFrame(loop); }
+function stop() { paused = true; cancelAnimationFrame(raf); raf = 0; }
+function loop(now) {
+  raf = requestAnimationFrame(loop);
+  const dt = Math.min(0.1, Math.max(0, (now - lastT) / 1000)); lastT = now;
+  frame(dt);
+}
+function frame(dt) {
+  if (!G || !$("#val")) return;
+  if (!paused) {
+    T += dt * speed * 12 / YEAR_SEC;
+    while (!pending && G.m < Math.ceil(T - 1e-9)) pending = simStep();   // คำนวณล่วงหน้าให้ทันเวลาบนจอ
+    if (pending) {
+      if (T >= G.m) { T = G.m; paused = true; render(dt); const fn = pending; pending = null; fn(); return; }
+    }
+  }
+  while (toastQ.length && toastQ[0].m <= T + 1e-6) toast(toastQ.shift().msg);
+  render(dt);
+}
+// คืนค่าฟังก์ชันที่ต้องทำเมื่อเส้นบนจอไปถึง (วิกฤต / จบรอบ) หรือ null
+function simStep() {
+  const endM = ROUNDS[G.round] * 12;
+  if (G.m >= endM) return roundEnd;
+  const cr = stepMonth();
+  if (cr) return () => crisisModal(cr);
+  if (G.m >= endM) return roundEnd;
+  return null;
+}
+function crisisModal(cr) {
+  const im = applyCrisis(cr); lastHoldM = -1; render(0);
+  const held = im.filter((x) => x.held);
+  const p = modal(`<div class="head"><div class="badge">${cr.e}</div><div><h2>${esc(cr.name)}</h2><div class="muted">ปีที่ ${(G.m / 12).toFixed(1)} · เหตุการณ์จำลอง</div></div></div>
+    <p>${esc(cr.text)}</p>
+    <div class="card crisis"><div class="lines">${(held.length ? held : im).sort((a, b) => a.h - b.h).map((x) => `<div><span>${AMAP[x.id].e} ${AMAP[x.id].name}</span><b class="${x.h >= 0 ? "up" : "down"}">${x.h > 0 ? "+" : ""}${Math.round(x.h * 100)}%${x.held ? ` (${x.loss >= 0 ? "+" : ""}${short(x.loss)})` : ""}</b></div>`).join("")}</div></div>
+    ${held.length ? "" : `<p class="muted">คุณไม่ได้ถือสินทรัพย์ที่โดนกระทบ</p>`}
+    <p class="muted">ส่วนที่ร่วงจะค่อยๆ ฟื้นในช่วง ${Math.round(cr.rec / 12 * 10) / 10} ปีถัดไป (จำลอง)</p>
+    <button class="btn primary" id="ok">ไปต่อ ▶</button>`);
+  $("#ok", p).onclick = () => { closeModal(); go(); };
+}
+function roundEnd() {
+  const v = total(), contrib = G.principal - G.roundStart.p, profit = v - G.roundStart.v - contrib, div = G.divRound, gain = profit - div;
+  const yrs = ROUNDS[G.round] - (G.round ? ROUNDS[G.round - 1] : 0), last = G.round === ROUNDS.length - 1;
+  let pct = store.get("cq_reinvest", 100), na = { ...G.alloc };
+  const p = modal("");
+  const changed = () => ASSETS.some((a) => (na[a.id] || 0) !== (G.alloc[a.id] || 0));
+  const planLine = () => { const tot = sum(na), top = ASSETS.filter((a) => na[a.id] > 0).sort((x, y) => na[y.id] - na[x.id]);
+    return `<div class="card"><div class="lines"><div><span>📌 ลงทุนรอบถัดไป${changed() ? ' <span class="tag">ปรับใหม่</span>' : ""}</span><b>${tot}% · เดือนละ ${baht(G.salary * tot / 100)}</b></div></div>
+      <div class="muted" style="font-size:13.5px">${top.map((a) => `${a.e} ${na[a.id]}%`).join(" · ") || "หยุดลงทุนเพิ่ม (ปล่อยเงินเดิมทบต้นอย่างเดียว)"}</div></div>`; };
+  function summary() {
+    p.innerHTML = `<div class="head"><div class="badge">🗓️</div><div><h2>ผ่านไป ${ROUNDS[G.round]} ปี</h2><div class="muted">สรุปรอบที่ ${G.round + 1} (${yrs} ปี)</div></div></div>
+    <div class="card"><div class="lines">
+      <div><span>💵 ลงทุนเพิ่มรอบนี้</span><b>${baht(contrib)}</b></div>
+      <div><span>📈 กำไรจากราคา</span><b class="${gain >= 0 ? "up" : "down"}">${gain >= 0 ? "+" : ""}${baht(gain)}</b></div>
+      <div><span>🍎 ปันผล / ดอกเบี้ย</span><b class="up">+${baht(div)}</b></div>
+      <div><span><b>กำไรรอบนี้</b></span><b class="${profit >= 0 ? "up" : "down"}">${profit >= 0 ? "+" : ""}${baht(profit)}</b></div>
+      <div><span>💰 เงินลงทุนรวมตอนนี้</span><b>${baht(v)}</b></div></div></div>
+    ${profit > 1 && !last ? `<h3>กำไร ${baht(profit)} จะเอาไปทำอะไร?</h3>
+      <input type="range" id="rg" min="0" max="100" step="1" value="${pct}" aria-label="สัดส่วนกำไรที่ลงทุนทบต้นต่อ">
+      <div class="split"><div><span>🔁 ทบต้นต่อ <b id="pa"></b></span><b id="va"></b></div><div><span>🧺 ไปกองใช้จ่าย <b id="pb"></b></span><b id="vb"></b></div></div>
+      <p class="muted">เงินที่ไปกองใช้จ่าย เอากลับมาลงทุนไม่ได้อีก</p>` : last ? "" : `<div class="card"><p>รอบนี้ไม่มีกำไรให้แบ่ง ทบต้นต่อทั้งหมด</p></div>`}
+    ${last ? "" : planLine() + `<button class="btn" id="adj">⚙️ ปรับสัดส่วนการลงทุน</button>`}
+    <button class="btn green" id="nx">${last ? "ดูสรุปผล 🏆" : `▶ Run ต่อถึงปีที่ ${ROUNDS[G.round + 1]}`}</button>`;
+    p.scrollTop = 0;
+    const draw = () => { const rg = $("#rg", p); if (!rg) return; pct = +rg.value; $("#pa", p).textContent = pct + "%"; $("#pb", p).textContent = (100 - pct) + "%"; $("#va", p).textContent = baht(profit * pct / 100); $("#vb", p).textContent = baht(profit * (100 - pct) / 100); };
+    if ($("#rg", p)) { $("#rg", p).oninput = draw; draw(); }
+    if ($("#adj", p)) $("#adj", p).onclick = editor;
+    $("#nx", p).onclick = next;
+  }
+  function editor() {
+    const tmp = { ...na };
+    p.innerHTML = `<div class="head"><div class="badge">⚙️</div><div><h2>ปรับสัดส่วนการลงทุน</h2><div class="muted">ใช้ตั้งแต่ปีที่ ${ROUNDS[G.round]} เป็นต้นไป</div></div></div>
+      <p class="muted">เปลี่ยน % ของเงินเดือนที่ลงทุกเดือนจากนี้ไป · เงินที่ลงไปแล้วยังอยู่ในสินทรัพย์เดิม · ทีละ 1% รวมไม่เกิน ${MAX_PCT}%</p>
+      <div id="ae" style="display:flex;flex-direction:column;gap:6px"></div>
+      <div class="card" style="position:sticky;bottom:0;z-index:2;background:#fff;box-shadow:0 -4px 14px rgba(20,40,100,.12)">${totalBox("e")}
+        <div class="row"><button class="btn" id="cx">ยกเลิก</button><button class="btn primary" id="ok">✓ ใช้สัดส่วนนี้</button></div></div>`;
+    p.scrollTop = 0;
+    const refresh = () => drawTotal(p, "e", tmp, G.salary);
+    allocEditor($("#ae", p), tmp, () => G.salary, refresh); refresh();
+    $("#cx", p).onclick = summary;
+    $("#ok", p).onclick = () => { na = tmp; summary(); };
+  }
+  function next() {
+    if (profit > 1 && !last) { store.set("cq_reinvest", pct); withdraw(profit * (100 - pct) / 100); G.withdrawLog.push({ year: ROUNDS[G.round], profit, pct }); }
+    if (!last && changed()) { G.alloc = { ...na }; G.allocLog.push({ year: ROUNDS[G.round], alloc: { ...na } }); }
+    closeModal();
+    G.round++; G.roundCrises = 0; G.divRound = 0; G.roundStart = { v: total(), p: G.principal };
+    if (G.round >= ROUNDS.length) { ending(); return; }
+    lastHoldM = -1; go();
+  }
+  summary();
+}
+// ถอนกำไรไปกองใช้จ่าย: ขายทุกตัวตามสัดส่วนมูลค่า (กราฟ "ทบต้นทั้งหมด" ไม่ถอน)
+function withdraw(amt) {
+  const v = total(); if (amt < 1 || v < 1) return;
+  const f = Math.min(1, amt / v);
+  for (const a of ASSETS) G.hold[a.id] *= 1 - f;
+  G.spend += amt; G.hist[G.hist.length - 1].v = total();
+}
+function ending() {
+  stop();
+  const v = total(), cf = cfTotal(), all = v + G.spend, profit = all - G.principal;
+  const rows = ASSETS.filter((a) => G.invBy[a.id] > 0).map((a) => ({ a, inv: G.invBy[a.id], cfv: G.cf[a.id], gain: G.cf[a.id] - G.invBy[a.id] })).sort((x, y) => y.gain - x.gain);
+  const best = rows[0], worst = rows[rows.length - 1];
+  app.innerHTML = `<div class="glass"><div class="head"><div class="badge">🏆</div><div><h2>ครบ 40 ปี!</h2><div class="muted">เงินเดือน ${baht(G.salary)} · ${G.allocLog.length > 1 ? `ลงทุน ${G.allocLog.map((x) => sum(x.alloc) + "%").join(" → ")} (ปรับ ${G.allocLog.length - 1} ครั้ง)` : `ลงทุน ${sum(G.alloc)}% ทุกเดือน`}</div></div></div>
+      <div class="lines" style="margin-top:10px">
+        <div><span>💵 เงินต้นที่ใส่ทั้งหมด</span><b>${baht(G.principal)}</b></div>
+        <div><span>📈 กำไรที่ได้</span><b class="${profit >= 0 ? "up" : "down"}">${profit >= 0 ? "+" : ""}${baht(profit)}</b></div>
+        <div><span>💰 เงินลงทุนที่เหลือ</span><b>${baht(v)}</b></div>
+        <div><span>🧺 กองใช้จ่าย (ถอนไปแล้ว)</span><b>${baht(G.spend)}</b></div>
+        <div><span><b>รวมทั้งหมด</b></span><b class="big" style="font-size:22px">${baht(all)}</b></div>
+        <div><span>เงินโตจากเงินต้น</span><b>${(all / Math.max(1, G.principal)).toFixed(1)} เท่า</b></div></div></div>
+    <div class="glass"><h3>ทบต้นทั้งหมด vs ถอนกำไรไปใช้</h3>
+      <canvas class="chart" id="cv2" aria-label="กราฟเปรียบเทียบเงินถ้าทบต้นทั้งหมดกับที่เกิดขึ้นจริง"></canvas>
+      <div class="legend"><span><i style="background:#f0a500"></i>ถ้าทบต้นทั้งหมด</span><span><i style="background:#2f7dff"></i>ที่เกิดขึ้นจริง</span><span><i style="background:#9aa8c0"></i>เงินต้นที่ใส่</span></div>
+      ${G.spend > 1 ? `<div class="card diff" style="margin-top:8px"><span class="muted">ถ้าไม่ถอนกำไรไปใช้ ${baht(G.spend)} แต่ปล่อยให้ทบต้นต่อ</span><div class="big" style="color:#b36b00">${baht(cf)}</div><span class="muted">มากกว่าตอนนี้ ${baht(cf - v)} (รวมกองใช้จ่ายแล้วยังขาด ${baht(Math.max(0, cf - all))})</span></div>`
+        : `<p class="muted" style="margin-top:6px">คุณทบต้นทุกบาท เส้นจริงกับเส้นทบต้นทั้งหมดจึงทับกัน 👏</p>`}</div>
+    <div class="glass"><h3>สินทรัพย์ทำเงินได้เท่าไร</h3><p class="muted">(คิดแบบทบต้นทั้งหมด เพื่อเทียบกันได้)</p>
+      <div class="tbl"><table class="t"><thead><tr><th>สินทรัพย์</th><th class="r">เงินต้น</th><th class="r">มูลค่า</th><th class="r">กำไร</th></tr></thead><tbody>
+      ${rows.map((r) => `<tr><td>${r.a.e} ${r.a.name}${r === best && rows.length > 1 ? " 🥇" : r === worst && rows.length > 1 ? " 🐢" : ""}</td><td class="r">${short(r.inv)}</td><td class="r">${short(r.cfv)}</td><td class="r ${r.gain >= 0 ? "up" : "down"}">${r.gain >= 0 ? "+" : ""}${short(r.gain)} (${r.inv ? Math.round(r.cfv / r.inv * 100 - 100) : 0}%)</td></tr>`).join("")}
+      </tbody></table></div></div>
+    ${G.allocLog.length > 1 ? `<div class="glass"><h3>สัดส่วนที่ใช้แต่ละช่วง</h3><div class="lines" style="margin-top:6px">${G.allocLog.map((x, i) => `<div><span>ปีที่ ${x.year}–${i + 1 < G.allocLog.length ? G.allocLog[i + 1].year : 40}</span><b style="white-space:normal;text-align:right">${sum(x.alloc)}% · ${ASSETS.filter((a) => x.alloc[a.id] > 0).map((a) => a.e + x.alloc[a.id]).join(" ") || "—"}</b></div>`).join("")}</div></div>` : ""}
+    <div class="glass"><h3>เหตุการณ์ที่เจอ</h3>
+      ${G.crises.length ? G.crises.map((c) => `<div class="card crisis" style="margin-top:6px"><b>${c.cr.e} ${esc(c.cr.name)}</b> <span class="muted">ปีที่ ${c.year.toFixed(1)}</span>
+        <div class="muted">${c.impacts.filter((x) => x.held).map((x) => `${AMAP[x.id].e} ${x.h > 0 ? "+" : ""}${Math.round(x.h * 100)}%`).join(" · ") || "ไม่กระทบสินทรัพย์ที่ถืออยู่"}</div></div>`).join("")
+        : `<p class="muted">40 ปีนี้ไม่เจอวิกฤตเลย (โชคดีมาก ในชีวิตจริงมักเจอบ้าง)</p>`}</div>
+    <p class="foot">นี่ไม่ใช่เกมการลงทุนและไม่ใช่คำแนะนำการลงทุน · ตัวเลขจำลองเพื่อช่วยให้เห็นภาพดอกเบี้ยทบต้นเท่านั้น</p>
+    <div class="row"><button class="btn" id="re">ปรับสัดส่วนใหม่</button><button class="btn primary" id="again">เล่นอีกรอบ</button></div>`;
+  window.scrollTo(0, 0);
+  const marks = G.hist.filter((h) => h.crisis).map((h) => ({ m: h.m, e: h.crisis }));
+  const pts = (k) => G.hist.filter((h, i) => i % 3 === 0 || i === G.hist.length - 1).map((h) => [h.m, h[k]]);
+  // กราฟตอนจบค่อยๆ ลากเส้นจากซ้ายไปขวา (~1.6 วิ)
+  const P = { p: pts("p"), cf: pts("cf"), v: pts("v") }, maxV = Math.max(1, ...P.cf.map((q) => q[1]), ...P.v.map((q) => q[1]), ...P.p.map((q) => q[1])) * 1.08;
+  const cut = (arr, mm) => { const out = arr.filter((q) => q[0] <= mm); const nx = arr.find((q) => q[0] > mm); if (nx && out.length) { const a = out[out.length - 1], f = (mm - a[0]) / (nx[0] - a[0]); out.push([mm, lerp(a[1], nx[1], f)]); } return out; };
+  let rv = REDUCE ? 1 : 0, t0 = 0;
+  endDraw = () => { const mm = 480 * rv; drawChart($("#cv2"), [{ pts: cut(P.p, mm), c: "#9aa8c0", w: 2, dash: [5, 4] }, { pts: cut(P.cf, mm), c: "#f0a500", w: 3, dot: rv < 1 }, { pts: cut(P.v, mm), c: "#2f7dff", w: 2.5, dot: rv < 1 }], { maxM: 480, maxV, marks: marks.filter((k) => k.m <= mm) }); };
+  const anim = (now) => { if (!$("#cv2")) return; if (!t0) t0 = now; rv = Math.min(1, (now - t0) / 1600); rv = 1 - Math.pow(1 - rv, 2); endDraw(); if (rv < 1) requestAnimationFrame(anim); };
+  endDraw(); if (rv < 1) requestAnimationFrame(anim);
+  $("#re").onclick = setup; $("#again").onclick = intro;
+}
+let endDraw = null;
+// วัดความสูงแถบคำเตือนจริง (มือถือขึ้น 2 บรรทัด) แล้วเว้นที่ด้านล่างให้พอดี
+const disc = $(".disc"), fitDisc = () => document.documentElement.style.setProperty("--dh", disc.offsetHeight + "px");
+fitDisc(); if (window.ResizeObserver) new ResizeObserver(fitDisc).observe(disc); else addEventListener("resize", fitDisc);
+addEventListener("resize", () => { if ($("#cv2") && endDraw) endDraw(); else render(0); });
+window.__cq = { get G() { return G; }, get T() { return T; }, frame, stepMonth, total, cfTotal, ASSETS, CRISES, get paused() { return paused; } };
+intro();
+})();
+</script>
