@@ -185,6 +185,7 @@ const CRISES = [
 const ROUNDS = [1, 5, 10, 20, 40];      // จบรอบที่ปีที่เท่าไร
 const YEAR_SEC = 10;                     // 10 วิ = 1 ปี
 const CRISIS_P = 0.08;                   // โอกาสเจอวิกฤตต่อปี (ไม่เกิน 2 ครั้งต่อรอบ)
+const MAX_CRISES = 4;                    // ทั้งเกม (40 ปี) เจอวิกฤตได้ไม่เกิน 4 ครั้ง (ผู้ใช้สั่ง 13 ธ.ค. 2026)
 const MILES = [[1e5, "1 แสน"], [5e5, "5 แสน"], [1e6, "1 ล้าน"], [5e6, "5 ล้าน"], [1e7, "10 ล้าน"], [5e7, "50 ล้าน"], [1e8, "100 ล้าน"]];
 const MAX_PCT = 50;
 
@@ -206,7 +207,7 @@ const cfTotal = () => sum(G.cf);
 /* ================= simulation (1 เดือนต่อครั้ง) ================= */
 function stepMonth() {
   const m = G.m;
-  if (m % 12 === 0 && G.roundCrises < 2 && Math.random() < CRISIS_P) G.pendingCrisis = { at: m + rint(1, 11) };
+  if (m % 12 === 0 && G.roundCrises < 2 && G.usedCrisis.size < MAX_CRISES && !G.pendingCrisis && Math.random() < CRISIS_P) G.pendingCrisis = { at: m + rint(1, 11) };
   // เงินลงทุนรายเดือนจากเงินเดือน
   for (const a of ASSETS) { const c = G.salary * (G.alloc[a.id] || 0) / 100; if (!c) continue; G.hold[a.id] += c; G.cf[a.id] += c; G.invBy[a.id] += c; G.principal += c; }
   // ราคาเปลี่ยน + ปันผล (ทบกลับเข้าไปทันที — ตอนจบรอบผู้เล่นเลือกว่าจะถอนกำไรไปใช้เท่าไร)
@@ -534,7 +535,7 @@ let endDraw = null;
 const disc = $(".disc"), fitDisc = () => document.documentElement.style.setProperty("--dh", disc.offsetHeight + "px");
 fitDisc(); if (window.ResizeObserver) new ResizeObserver(fitDisc).observe(disc); else addEventListener("resize", fitDisc);
 addEventListener("resize", () => { if ($("#cv2") && endDraw) endDraw(); else render(0); });
-window.__cq = { get G() { return G; }, get T() { return T; }, frame, stepMonth, total, cfTotal, ASSETS, CRISES, get paused() { return paused; } };
+window.__cq = { get G() { return G; }, get T() { return T; }, frame, stepMonth, total, cfTotal, ASSETS, CRISES, MAX_CRISES, newGame, applyCrisis, get paused() { return paused; } };
 intro();
 setTimeout(() => [...CRISES.map((c) => `img/crisis/${c.id}.jpg`), ...["cheer", "worried", "think", "trophy"].map((n) => `img/pose/${n}.webp`), "img/end.jpg"]
   .forEach((src) => { const im = new Image(); im.src = src; }), 1500);
