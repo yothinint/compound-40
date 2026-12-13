@@ -189,8 +189,10 @@ const CRISES = [
 ];
 const ROUNDS = [1, 5, 10, 20, 40];      // จบรอบที่ปีที่เท่าไร
 const YEAR_SEC = 10;                     // 10 วิ = 1 ปี
-const CRISIS_P = 0.08;                   // โอกาสเจอวิกฤตต่อปี (ไม่เกิน 2 ครั้งต่อรอบ)
-const MAX_CRISES = 4;                    // ทั้งเกม (40 ปี) เจอวิกฤตได้ไม่เกิน 4 ครั้ง (ผู้ใช้สั่ง 13 ธ.ค. 2026)
+// โอกาสต่อ 1 เกม (40 ปี) ที่จะเจอวิกฤต 0 / 1 / 2 / 3 / 4 ครั้ง (%) — ผู้ใช้กำหนด 13 ธ.ค. 2026: 3 ครั้ง 29.7%, 4 ครั้ง 20%
+// 0–1 ครั้งคงเดิม ส่วนที่เหลือรวมไว้ที่ 2 ครั้ง · สุ่มจำนวนตอนเริ่มเกม แล้วสุ่มปีที่เกิด (ไม่เกิน 2 ครั้งต่อรอบ)
+const CRISIS_ODDS = [3.7, 12.3, 34.3, 29.7, 20.0];
+const MAX_CRISES = CRISIS_ODDS.length - 1;
 const MILES = [[1e5, "1 แสน"], [5e5, "5 แสน"], [1e6, "1 ล้าน"], [5e6, "5 ล้าน"], [1e7, "10 ล้าน"], [5e7, "50 ล้าน"], [1e8, "100 ล้าน"]];
 const MAX_PCT = 50;
 
@@ -203,8 +205,19 @@ const POSE = (n) => `<img class="pose" src="img/pose/${n}.webp" alt="" aria-hidd
 function newGame(salary, alloc) {
   T = 0; pending = null; toastQ = []; dispMaxM = 12; dispMaxV = 1; lastHoldM = -1;
   G = { salary, alloc, m: 0, round: 0, hold: {}, cf: {}, invBy: {}, principal: 0, spend: 0, hist: [{ m: 0, v: 0, cf: 0, p: 0 }], allocLog: [{ year: 0, alloc: { ...alloc } }],
-    crises: [], usedCrisis: new Set(), roundCrises: 0, pendingCrisis: null, rebound: [], miles: new Set(), roundStart: { v: 0, p: 0, div: 0 }, divRound: 0, divTotal: 0, gainBy: {}, divBy: {}, withdrawLog: [] };
+    crises: [], usedCrisis: new Set(), roundCrises: 0, crisisAt: planCrises(), rebound: [], miles: new Set(), roundStart: { v: 0, p: 0, div: 0 }, divRound: 0, divTotal: 0, gainBy: {}, divBy: {}, withdrawLog: [] };
   ASSETS.forEach((a) => { G.hold[a.id] = 0; G.cf[a.id] = 0; G.invBy[a.id] = 0; G.divBy[a.id] = 0; });
+}
+function planCrises() {
+  let r = Math.random() * 100, n = 0;
+  for (; n < MAX_CRISES; n++) { r -= CRISIS_ODDS[n]; if (r < 0) break; }
+  const roundOf = (y) => ROUNDS.findIndex((end) => y < end);
+  for (let t = 0; t < 500; t++) {
+    const years = new Set(); while (years.size < n) years.add(rint(0, ROUNDS[ROUNDS.length - 1] - 1));
+    const per = ROUNDS.map(() => 0); years.forEach((y) => per[roundOf(y)]++);
+    if (per.every((c) => c <= 2)) return [...years].sort((a, b) => a - b).map((y) => y * 12 + rint(1, 11));
+  }
+  return [];
 }
 const total = () => sum(G.hold);
 const cfTotal = () => sum(G.cf);
@@ -212,7 +225,6 @@ const cfTotal = () => sum(G.cf);
 /* ================= simulation (1 เดือนต่อครั้ง) ================= */
 function stepMonth() {
   const m = G.m;
-  if (m % 12 === 0 && G.roundCrises < 2 && G.usedCrisis.size < MAX_CRISES && !G.pendingCrisis && Math.random() < CRISIS_P) G.pendingCrisis = { at: m + rint(1, 11) };
   // เงินลงทุนรายเดือนจากเงินเดือน
   for (const a of ASSETS) { const c = G.salary * (G.alloc[a.id] || 0) / 100; if (!c) continue; G.hold[a.id] += c; G.cf[a.id] += c; G.invBy[a.id] += c; G.principal += c; }
   // ราคาเปลี่ยน + ปันผล (ทบกลับเข้าไปทันที — ตอนจบรอบผู้เล่นเลือกว่าจะถอนกำไรไปใช้เท่าไร)
@@ -229,7 +241,7 @@ function stepMonth() {
   G.m++;
   G.hist.push({ m: G.m, v: total(), cf: cfTotal(), p: G.principal });
   for (const [amt, lb] of MILES) if (!G.miles.has(amt) && total() >= amt) { G.miles.add(amt); const y = Math.floor(G.m / 12), mo = G.m % 12; toastQ.push({ m: G.m, msg: `🎉 ครบ ${lb} แล้ว! (${y ? y + " ปี" : ""}${mo ? " " + mo + " เดือน" : ""})` }); }
-  if (G.pendingCrisis && G.m >= G.pendingCrisis.at) { G.pendingCrisis = null; const pool = CRISES.filter((c) => !G.usedCrisis.has(c.id)); if (pool.length) return pool[Math.floor(Math.random() * pool.length)]; }
+  if (G.crisisAt.length && G.m >= G.crisisAt[0]) { G.crisisAt.shift(); const pool = CRISES.filter((c) => !G.usedCrisis.has(c.id)); if (pool.length) return pool[Math.floor(Math.random() * pool.length)]; }
   return null;
 }
 function applyCrisis(cr) {
@@ -540,7 +552,7 @@ let endDraw = null;
 const disc = $(".disc"), fitDisc = () => document.documentElement.style.setProperty("--dh", disc.offsetHeight + "px");
 fitDisc(); if (window.ResizeObserver) new ResizeObserver(fitDisc).observe(disc); else addEventListener("resize", fitDisc);
 addEventListener("resize", () => { if ($("#cv2") && endDraw) endDraw(); else render(0); });
-window.__cq = { get G() { return G; }, get T() { return T; }, frame, stepMonth, total, cfTotal, ASSETS, CRISES, MAX_CRISES, newGame, applyCrisis, get paused() { return paused; } };
+window.__cq = { get G() { return G; }, get T() { return T; }, frame, stepMonth, total, cfTotal, ASSETS, CRISES, MAX_CRISES, CRISIS_ODDS, newGame, applyCrisis, get paused() { return paused; } };
 intro();
 setTimeout(() => [...CRISES.map((c) => `img/crisis/${c.id}.jpg`), ...["cheer", "worried", "think", "trophy"].map((n) => `img/pose/${n}.webp`), "img/end.jpg"]
   .forEach((src) => { const im = new Image(); im.src = src; }), 1500);
