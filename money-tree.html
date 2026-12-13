@@ -1,4 +1,10 @@
 <title>ทบต้น 40 ปี</title>
+<meta name="description" content="เกมจำลองดอกเบี้ยทบต้น แบ่งเงินเดือนไปลงทุนทุกเดือน แล้วดูเงินโตใน 40 ปี (เพื่อการเรียนรู้ ไม่ใช่คำแนะนำการลงทุน)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ทบต้น 40 ปี · เกมดอกเบี้ยทบต้น">
+<meta property="og:description" content="แบ่งเงินเดือนไปลงทุนทุกเดือน แล้วดูว่าดอกเบี้ยทบต้นพาเงินโตไปได้แค่ไหน · เกมจำลองเพื่อการเรียนรู้">
+<meta property="og:image" content="https://yothinint.github.io/compound-40/img/cover.jpg">
+<link rel="preload" as="image" href="img/cover.jpg">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
@@ -101,6 +107,18 @@ table.t .r { text-align: right; white-space: nowrap; font-variant-numeric: tabul
 .tbl { overflow-x: auto; }
 .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); }
 .legend i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
+/* ภาพประกอบ (เจนจาก ChatGPT · มาสคอตหมาโกลเด้น) */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: url(img/bg.jpg) center bottom / cover no-repeat; }
+.hero { padding: 0; overflow: hidden; }
+.hero > img { display: block; width: 100%; aspect-ratio: 5 / 4; object-fit: cover; }
+.hero .in { padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center; }
+.aic { width: 1.3em; height: 1.3em; vertical-align: -.3em; margin-right: 2px; }
+.asset .ic img { display: block; width: 34px; height: 34px; margin: 0 auto; }
+.pose { width: 74px; height: auto; flex: 0 0 74px; margin: -6px 0 -4px; }
+.crimg { display: block; width: 100%; border-radius: 16px; aspect-ratio: 4 / 5; object-fit: cover; max-height: 260px; }
+.endimg { display: block; width: calc(100% + 32px); margin: -16px -16px 10px; aspect-ratio: 16 / 10; object-fit: cover; object-position: 50% 40%; border-radius: 20px 20px 0 0; }
+.withpose { display: flex; gap: 10px; align-items: center; }
+.withpose .pose { width: 66px; flex-basis: 66px; }
 .diff { text-align: center; background: linear-gradient(180deg, #fff7e0, #ffe9b8); }
 @media (prefers-reduced-motion: reduce) { .toast { animation: none; } .meter i { transition: none; } }
 </style>
@@ -166,6 +184,8 @@ const MAX_PCT = 50;
 // T = เวลาที่แสดงบนจอ (เดือน แบบทศนิยม) · ระบบจำลองคำนวณล่วงหน้าไป 1 เดือน แล้วจอค่อยๆ ไหลตาม → กราฟ/ตัวเลขลื่น ไม่กระโดดทีละเดือน
 let G = null, speed = 1, raf = 0, paused = true, lastT = 0, T = 0, pending = null, toastQ = [], dispMaxM = 12, dispMaxV = 1, lastHoldM = -1;
 const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
+const ICON = (a) => `<img class="aic" src="img/icons/${a.id}.webp" alt="" aria-hidden="true">`;
+const POSE = (n) => `<img class="pose" src="img/pose/${n}.webp" alt="" aria-hidden="true">`;
 function newGame(salary, alloc) {
   T = 0; pending = null; toastQ = []; dispMaxM = 12; dispMaxV = 1; lastHoldM = -1;
   G = { salary, alloc, m: 0, round: 0, hold: {}, cf: {}, invBy: {}, principal: 0, spend: 0, hist: [{ m: 0, v: 0, cf: 0, p: 0 }], allocLog: [{ year: 0, alloc: { ...alloc } }],
@@ -246,9 +266,9 @@ const closeModal = () => ($("#modal").innerHTML = "");
 
 function intro() {
   stop(); closeModal();
-  app.innerHTML = `<div class="glass" style="text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center">
-      <span class="tag">เกมจำลอง · ไม่ใช่เกมการลงทุน</span><h1>📈 ทบต้น 40 ปี</h1>
-      <p class="muted">แบ่งเงินเดือนไปลงทุนทุกเดือน แล้วดูว่าดอกเบี้ยทบต้นพาเงินโตไปได้แค่ไหน</p></div>
+  app.innerHTML = `<div class="glass hero"><img src="img/cover.jpg" alt="ลูกหมาโกลเด้นรดน้ำต้นไม้เหรียญทองที่ค่อยๆ โตขึ้น">
+      <div class="in"><span class="tag">เกมจำลอง · ไม่ใช่เกมการลงทุน</span><h1>🌱 ทบต้น 40 ปี</h1>
+      <p class="muted">แบ่งเงินเดือนไปลงทุนทุกเดือน แล้วดูว่าดอกเบี้ยทบต้นพาเงินโตไปได้แค่ไหน</p></div></div>
     <div class="glass"><h3>⚠️ อ่านก่อนเล่น</h3><ol class="rules muted" style="margin-top:6px">
       <li><b>นี่ไม่ใช่เกมการลงทุน</b> และไม่ใช่คำแนะนำการลงทุน เป็นเกมช่วยอธิบายให้เห็นภาพเท่านั้น</li>
       <li>ผลตอบแทน วิกฤต และตัวเลขทั้งหมดเป็น<b>การจำลอง</b> ไม่ได้บอกอนาคต</li>
@@ -268,7 +288,7 @@ function holdRepeat(btn, fn) {
   btn.addEventListener("click", (e) => { if (e.detail === 0) fn(); }); // กดด้วยคีย์บอร์ด
 }
 function allocEditor(root, alloc, salaryFn, onChange) {
-  root.innerHTML = ASSETS.map((a) => `<div class="asset" style="--c:${a.c}" data-id="${a.id}"><div class="ic" aria-hidden="true">${a.e}</div>
+  root.innerHTML = ASSETS.map((a) => `<div class="asset" style="--c:${a.c}" data-id="${a.id}"><div class="ic" aria-hidden="true"><img src="img/icons/${a.id}.webp" alt=""></div>
       <div style="min-width:0"><b>${a.name}</b><small>${a.d} · <span class="risk" aria-label="ความเสี่ยง ${a.risk} จาก 5">${"●".repeat(a.risk)}${"○".repeat(5 - a.risk)}</span></small><small class="mo">&nbsp;</small></div>
       <div class="step"><button class="btn" data-d="-1" aria-label="ลด ${a.name} 1%">−</button><span class="v" aria-live="polite"></span><button class="btn" data-d="1" aria-label="เพิ่ม ${a.name} 1%">+</button></div>
       <input type="range" min="0" max="${MAX_PCT}" step="1" value="${alloc[a.id] || 0}" aria-label="% ของเงินเดือนที่ลงใน ${a.name}"></div>`).join("");
@@ -308,7 +328,7 @@ function setup() {
   app.innerHTML = `<div class="glass"><h2>ตั้งค่า</h2>
       <label class="field" for="sal" style="margin-top:8px">เงินเดือน (บาท)<input type="number" id="sal" inputmode="numeric" min="5000" max="500000" step="1000" value="${store.get("cq_salary", 25000)}"></label>
       <div class="chips" style="margin-top:6px">${[15000, 25000, 40000, 60000].map((v) => `<button class="btn" data-s="${v}">${v.toLocaleString("en-US")}</button>`).join("")}</div></div>
-    <div class="glass"><h3>ลงทุนในอะไร กี่ % ของเงินเดือน</h3><p class="muted">เลือกได้ทีละ 1% (กด − / + ค้างไว้ หรือลากแถบ) · รวมได้สูงสุด ${MAX_PCT}% · ลงทุกเดือนอัตโนมัติ</p></div>
+    <div class="glass withpose">${POSE("think")}<div><h3>ลงทุนในอะไร กี่ % ของเงินเดือน</h3><p class="muted">เลือกได้ทีละ 1% (กด − / + ค้างไว้ หรือลากแถบ) · รวมได้สูงสุด ${MAX_PCT}% · ลงทุกเดือนอัตโนมัติ</p></div></div>
     <div id="alist" style="display:flex;flex-direction:column;gap:6px"></div>
     <div class="glass total">${totalBox("t")}<button class="btn green" id="run" style="width:100%">▶ Run ปีที่ 1</button></div>`;
   const sal = () => clamp(Math.round(+$("#sal").value || 0), 0, 500000);
@@ -357,7 +377,7 @@ function render(dt) {
     { maxM: Math.max(dispMaxM, T), maxV: dispMaxV, marks: G.hist.filter((h) => h.crisis && h.m <= T + 1e-6).map((h) => ({ m: h.m, e: h.crisis })) });
   if (i0 !== lastHoldM) {
     lastHoldM = i0;
-    $("#hold").innerHTML = ASSETS.filter((a) => G.invBy[a.id] > 0).map((a) => { const g = G.hold[a.id] - G.invBy[a.id]; return `<div style="--c:${a.c}"><b>${a.e} ${a.name}</b><span class="num">${short(G.hold[a.id])}</span> <span class="${g >= 0 ? "up" : "down"}">${g >= 0 ? "+" : ""}${short(g)}</span></div>`; }).join("");
+    $("#hold").innerHTML = ASSETS.filter((a) => G.invBy[a.id] > 0).map((a) => { const g = G.hold[a.id] - G.invBy[a.id]; return `<div style="--c:${a.c}"><b>${ICON(a)}${a.name}</b><span class="num">${short(G.hold[a.id])}</span> <span class="${g >= 0 ? "up" : "down"}">${g >= 0 ? "+" : ""}${short(g)}</span></div>`; }).join("");
   }
 }
 /* ---------- loop: 10 วิ = 1 ปี · วาดทุกเฟรม ---------- */
@@ -392,9 +412,10 @@ function simStep() {
 function crisisModal(cr) {
   const im = applyCrisis(cr); lastHoldM = -1; render(0);
   const held = im.filter((x) => x.held);
-  const p = modal(`<div class="head"><div class="badge">${cr.e}</div><div><h2>${esc(cr.name)}</h2><div class="muted">ปีที่ ${(G.m / 12).toFixed(1)} · เหตุการณ์จำลอง</div></div></div>
+  const p = modal(`<img class="crimg" src="img/crisis/${cr.id}.jpg" alt="">
+    <div class="head"><div><h2>${cr.e} ${esc(cr.name)}</h2><div class="muted">ปีที่ ${(G.m / 12).toFixed(1)} · เหตุการณ์จำลอง</div></div></div>
     <p>${esc(cr.text)}</p>
-    <div class="card crisis"><div class="lines">${(held.length ? held : im).sort((a, b) => a.h - b.h).map((x) => `<div><span>${AMAP[x.id].e} ${AMAP[x.id].name}</span><b class="${x.h >= 0 ? "up" : "down"}">${x.h > 0 ? "+" : ""}${Math.round(x.h * 100)}%${x.held ? ` (${x.loss >= 0 ? "+" : ""}${short(x.loss)})` : ""}</b></div>`).join("")}</div></div>
+    <div class="card crisis"><div class="lines">${(held.length ? held : im).sort((a, b) => a.h - b.h).map((x) => `<div><span>${ICON(AMAP[x.id])}${AMAP[x.id].name}</span><b class="${x.h >= 0 ? "up" : "down"}">${x.h > 0 ? "+" : ""}${Math.round(x.h * 100)}%${x.held ? ` (${x.loss >= 0 ? "+" : ""}${short(x.loss)})` : ""}</b></div>`).join("")}</div></div>
     ${held.length ? "" : `<p class="muted">คุณไม่ได้ถือสินทรัพย์ที่โดนกระทบ</p>`}
     <p class="muted">ส่วนที่ร่วงจะค่อยๆ ฟื้นในช่วง ${Math.round(cr.rec / 12 * 10) / 10} ปีถัดไป (จำลอง)</p>
     <button class="btn primary" id="ok">ไปต่อ ▶</button>`);
@@ -408,9 +429,9 @@ function roundEnd() {
   const changed = () => ASSETS.some((a) => (na[a.id] || 0) !== (G.alloc[a.id] || 0));
   const planLine = () => { const tot = sum(na), top = ASSETS.filter((a) => na[a.id] > 0).sort((x, y) => na[y.id] - na[x.id]);
     return `<div class="card"><div class="lines"><div><span>📌 ลงทุนรอบถัดไป${changed() ? ' <span class="tag">ปรับใหม่</span>' : ""}</span><b>${tot}% · เดือนละ ${baht(G.salary * tot / 100)}</b></div></div>
-      <div class="muted" style="font-size:13.5px">${top.map((a) => `${a.e} ${na[a.id]}%`).join(" · ") || "หยุดลงทุนเพิ่ม (ปล่อยเงินเดิมทบต้นอย่างเดียว)"}</div></div>`; };
+      <div class="muted" style="font-size:13.5px">${top.map((a) => `${ICON(a)}${na[a.id]}%`).join(" · ") || "หยุดลงทุนเพิ่ม (ปล่อยเงินเดิมทบต้นอย่างเดียว)"}</div></div>`; };
   function summary() {
-    p.innerHTML = `<div class="head"><div class="badge">🗓️</div><div><h2>ผ่านไป ${ROUNDS[G.round]} ปี</h2><div class="muted">สรุปรอบที่ ${G.round + 1} (${yrs} ปี)</div></div></div>
+    p.innerHTML = `<div class="head">${POSE(profit >= 0 ? "cheer" : "worried")}<div><h2>ผ่านไป ${ROUNDS[G.round]} ปี</h2><div class="muted">สรุปรอบที่ ${G.round + 1} (${yrs} ปี)</div></div></div>
     <div class="card"><div class="lines">
       <div><span>💵 ลงทุนเพิ่มรอบนี้</span><b>${baht(contrib)}</b></div>
       <div><span>📈 กำไรจากราคา</span><b class="${gain >= 0 ? "up" : "down"}">${gain >= 0 ? "+" : ""}${baht(gain)}</b></div>
@@ -431,7 +452,7 @@ function roundEnd() {
   }
   function editor() {
     const tmp = { ...na };
-    p.innerHTML = `<div class="head"><div class="badge">⚙️</div><div><h2>ปรับสัดส่วนการลงทุน</h2><div class="muted">ใช้ตั้งแต่ปีที่ ${ROUNDS[G.round]} เป็นต้นไป</div></div></div>
+    p.innerHTML = `<div class="head">${POSE("think")}<div><h2>ปรับสัดส่วนการลงทุน</h2><div class="muted">ใช้ตั้งแต่ปีที่ ${ROUNDS[G.round]} เป็นต้นไป</div></div></div>
       <p class="muted">เปลี่ยน % ของเงินเดือนที่ลงทุกเดือนจากนี้ไป · เงินที่ลงไปแล้วยังอยู่ในสินทรัพย์เดิม · ทีละ 1% รวมไม่เกิน ${MAX_PCT}%</p>
       <div id="ae" style="display:flex;flex-direction:column;gap:6px"></div>
       <div class="card" style="position:sticky;bottom:0;z-index:2;background:#fff;box-shadow:0 -4px 14px rgba(20,40,100,.12)">${totalBox("e")}
@@ -464,7 +485,7 @@ function ending() {
   const v = total(), cf = cfTotal(), all = v + G.spend, profit = all - G.principal;
   const rows = ASSETS.filter((a) => G.invBy[a.id] > 0).map((a) => ({ a, inv: G.invBy[a.id], cfv: G.cf[a.id], gain: G.cf[a.id] - G.invBy[a.id] })).sort((x, y) => y.gain - x.gain);
   const best = rows[0], worst = rows[rows.length - 1];
-  app.innerHTML = `<div class="glass"><div class="head"><div class="badge">🏆</div><div><h2>ครบ 40 ปี!</h2><div class="muted">เงินเดือน ${baht(G.salary)} · ${G.allocLog.length > 1 ? `ลงทุน ${G.allocLog.map((x) => sum(x.alloc) + "%").join(" → ")} (ปรับ ${G.allocLog.length - 1} ครั้ง)` : `ลงทุน ${sum(G.alloc)}% ทุกเดือน`}</div></div></div>
+  app.innerHTML = `<div class="glass"><img class="endimg" src="img/end.jpg" alt="ลูกหมาโกลเด้นใส่แว่นนั่งจิบชาใต้ต้นไม้เหรียญทอง"><div class="head">${POSE("trophy")}<div><h2>ครบ 40 ปี!</h2><div class="muted">เงินเดือน ${baht(G.salary)} · ${G.allocLog.length > 1 ? `ลงทุน ${G.allocLog.map((x) => sum(x.alloc) + "%").join(" → ")} (ปรับ ${G.allocLog.length - 1} ครั้ง)` : `ลงทุน ${sum(G.alloc)}% ทุกเดือน`}</div></div></div>
       <div class="lines" style="margin-top:10px">
         <div><span>💵 เงินต้นที่ใส่ทั้งหมด</span><b>${baht(G.principal)}</b></div>
         <div><span>📈 กำไรที่ได้</span><b class="${profit >= 0 ? "up" : "down"}">${profit >= 0 ? "+" : ""}${baht(profit)}</b></div>
@@ -479,12 +500,12 @@ function ending() {
         : `<p class="muted" style="margin-top:6px">คุณทบต้นทุกบาท เส้นจริงกับเส้นทบต้นทั้งหมดจึงทับกัน 👏</p>`}</div>
     <div class="glass"><h3>สินทรัพย์ทำเงินได้เท่าไร</h3><p class="muted">(คิดแบบทบต้นทั้งหมด เพื่อเทียบกันได้)</p>
       <div class="tbl"><table class="t"><thead><tr><th>สินทรัพย์</th><th class="r">เงินต้น</th><th class="r">มูลค่า</th><th class="r">กำไร</th></tr></thead><tbody>
-      ${rows.map((r) => `<tr><td>${r.a.e} ${r.a.name}${r === best && rows.length > 1 ? " 🥇" : r === worst && rows.length > 1 ? " 🐢" : ""}</td><td class="r">${short(r.inv)}</td><td class="r">${short(r.cfv)}</td><td class="r ${r.gain >= 0 ? "up" : "down"}">${r.gain >= 0 ? "+" : ""}${short(r.gain)} (${r.inv ? Math.round(r.cfv / r.inv * 100 - 100) : 0}%)</td></tr>`).join("")}
+      ${rows.map((r) => `<tr><td>${ICON(r.a)}${r.a.name}${r === best && rows.length > 1 ? " 🥇" : r === worst && rows.length > 1 ? " 🐢" : ""}</td><td class="r">${short(r.inv)}</td><td class="r">${short(r.cfv)}</td><td class="r ${r.gain >= 0 ? "up" : "down"}">${r.gain >= 0 ? "+" : ""}${short(r.gain)} (${r.inv ? Math.round(r.cfv / r.inv * 100 - 100) : 0}%)</td></tr>`).join("")}
       </tbody></table></div></div>
-    ${G.allocLog.length > 1 ? `<div class="glass"><h3>สัดส่วนที่ใช้แต่ละช่วง</h3><div class="lines" style="margin-top:6px">${G.allocLog.map((x, i) => `<div><span>ปีที่ ${x.year}–${i + 1 < G.allocLog.length ? G.allocLog[i + 1].year : 40}</span><b style="white-space:normal;text-align:right">${sum(x.alloc)}% · ${ASSETS.filter((a) => x.alloc[a.id] > 0).map((a) => a.e + x.alloc[a.id]).join(" ") || "—"}</b></div>`).join("")}</div></div>` : ""}
+    ${G.allocLog.length > 1 ? `<div class="glass"><h3>สัดส่วนที่ใช้แต่ละช่วง</h3><div class="lines" style="margin-top:6px">${G.allocLog.map((x, i) => `<div><span>ปีที่ ${x.year}–${i + 1 < G.allocLog.length ? G.allocLog[i + 1].year : 40}</span><b style="white-space:normal;text-align:right">${sum(x.alloc)}% · ${ASSETS.filter((a) => x.alloc[a.id] > 0).map((a) => ICON(a) + x.alloc[a.id]).join(" ") || "—"}</b></div>`).join("")}</div></div>` : ""}
     <div class="glass"><h3>เหตุการณ์ที่เจอ</h3>
       ${G.crises.length ? G.crises.map((c) => `<div class="card crisis" style="margin-top:6px"><b>${c.cr.e} ${esc(c.cr.name)}</b> <span class="muted">ปีที่ ${c.year.toFixed(1)}</span>
-        <div class="muted">${c.impacts.filter((x) => x.held).map((x) => `${AMAP[x.id].e} ${x.h > 0 ? "+" : ""}${Math.round(x.h * 100)}%`).join(" · ") || "ไม่กระทบสินทรัพย์ที่ถืออยู่"}</div></div>`).join("")
+        <div class="muted">${c.impacts.filter((x) => x.held).map((x) => `${ICON(AMAP[x.id])}${x.h > 0 ? "+" : ""}${Math.round(x.h * 100)}%`).join(" · ") || "ไม่กระทบสินทรัพย์ที่ถืออยู่"}</div></div>`).join("")
         : `<p class="muted">40 ปีนี้ไม่เจอวิกฤตเลย (โชคดีมาก ในชีวิตจริงมักเจอบ้าง)</p>`}</div>
     <p class="foot">นี่ไม่ใช่เกมการลงทุนและไม่ใช่คำแนะนำการลงทุน · ตัวเลขจำลองเพื่อช่วยให้เห็นภาพดอกเบี้ยทบต้นเท่านั้น</p>
     <div class="row"><button class="btn" id="re">ปรับสัดส่วนใหม่</button><button class="btn primary" id="again">เล่นอีกรอบ</button></div>`;
@@ -507,5 +528,7 @@ fitDisc(); if (window.ResizeObserver) new ResizeObserver(fitDisc).observe(disc);
 addEventListener("resize", () => { if ($("#cv2") && endDraw) endDraw(); else render(0); });
 window.__cq = { get G() { return G; }, get T() { return T; }, frame, stepMonth, total, cfTotal, ASSETS, CRISES, get paused() { return paused; } };
 intro();
+setTimeout(() => [...CRISES.map((c) => `img/crisis/${c.id}.jpg`), ...["cheer", "worried", "think", "trophy"].map((n) => `img/pose/${n}.webp`), "img/end.jpg"]
+  .forEach((src) => { const im = new Image(); im.src = src; }), 1500);
 })();
 </script>
